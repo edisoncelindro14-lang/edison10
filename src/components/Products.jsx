@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Search, ShoppingCart, X, Wallet, Check, Plus } from "lucide-react";
 import toast from "react-hot-toast";
@@ -19,6 +19,7 @@ export default function Products() {
   const [search, setSearch] = useState("");
   const [filterNetwork, setFilterNetwork] = useState("all");
   const [filterCategory, setFilterCategory] = useState("all");
+  const nav = useNavigate();
   const { cart, addToCart: cartAddToCart, removeFromCart, updateQty, clearCart } = useCart();
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [mobileNumber, setMobileNumber] = useState("");
@@ -76,7 +77,6 @@ export default function Products() {
   }
 
   function handleEditSaved(updatedProduct) {
-    const scrollY = window.scrollY;
     if (updatedProduct?.id) {
       const exists = products.some(p => String(p.id) === String(updatedProduct.id));
       if (exists) {
@@ -88,7 +88,7 @@ export default function Products() {
       refetchProducts();
     }
     setEditProduct(null);
-    requestAnimationFrame(() => window.scrollTo(0, scrollY));
+    nav("/");
   }
 
   function handleDragStart(e, id) {
