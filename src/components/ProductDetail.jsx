@@ -6,9 +6,11 @@ import toast from "react-hot-toast";
 import { useTable, useCurrentMember, useProduct, useProductPage } from "../lib/useData";
 import { payFromWallet, summarizeOrders } from "../lib/orders";
 import { money, NETWORK_COLORS, FALLBACK_PRODUCTS,
-  getProductRating, getProductReviewCount, getProductBadge, getDiscountPercent, getFinalPrice, calculateWalletBalance, isJoytelEsim, isJoytelRecharge, needsMobile, deliveryFor,
+  getProductRating, getProductReviewCount, getProductBadge, getDiscountPercent, getFinalPrice, getCategoryAdjustments, calculateWalletBalance, isJoytelEsim, isJoytelRecharge, needsMobile, deliveryFor,
   productCategory, joytelBadgeLabel, joytelTypeName, networkLabel, brandText } from "../lib/helpers";
 import { Button, Input } from "./ui";
+import { useCart } from "../lib/CartContext";
+import ProductCard from "./ProductCard";
 import ProductEditModal from "./ProductEditModal";
 
 export default function ProductDetail({ productId }) {
@@ -28,9 +30,18 @@ export default function ProductDetail({ productId }) {
 
   const { data: members = [] } = useTable("members");
   const { data: transactions = [], addLocalRecord: addLocalTx, refetch: refetchTx } = useTable("transactions");
+  const { data: shopSettings = [] } = useTable("system_settings");
+  // Admin-set surcharge per category (load / esim / sim), added to the displayed price.
+  const priceAdjustments = getCategoryAdjustments(shopSettings);
   const { product: fetchedProduct, isLoading: productsLoading, updateLocalRecord } = useProduct(id);
   const { data: sameCategory = [] } = useProductPage({ category: fetchedProduct?.category || "all", pageSize: 6, activeOnly: true });
   const { currentMember } = useCurrentMember(members);
+  const { addToCart: cartAddToCart } = useCart();
+
+  function addRelatedToCart(item) {
+    cartAddToCart(item, priceAdjustments);
+    toast.success(`${item.name} added to cart`);
+  }
 
   // Prefill delivery details from the member's profile, unless they've edited them for this order
   useEffect(() => {
@@ -62,7 +73,7 @@ export default function ProductDetail({ productId }) {
     );
   }
 
-  const finalPrice = getFinalPrice(product);
+  const finalPrice = getFinalPrice(product, priceAdjustments);
   const total = finalPrice * qty;
   const hasLoad = productCategory(product) === "load";
   const hasSim = productCategory(product) === "sim";
@@ -292,25 +303,9 @@ export default function ProductDetail({ productId }) {
       {relatedProducts.length > 0 && (
         <section className="mt-12">
           <h2 className="text-xl font-bold text-gray-900 mb-4">Related Products</h2>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            {relatedProducts.map(p => (
-              <Link key={p.id} to={`/Products/${p.id}`}>
-                <div className="bg-white rounded-2xl shadow border border-gray-100 overflow-hidden hover:shadow-lg hover:border-indigo-300 transition-all">
-                  <div className="h-28 overflow-hidden">
-                    {p.image_url ? (
-                      <img src={p.image_url} alt={p.name} className="w-full h-full object-cover" />
-                    ) : (
-                      <div className={`h-full bg-gradient-to-br ${NETWORK_COLORS[p.network] || "from-gray-400 to-gray-600"} flex items-center justify-center`}>
-                        {productCategory(p) === "sim" ? <Smartphone className="w-8 h-8 text-white" /> : <Zap className="w-8 h-8 text-white" />}
-                      </div>
-                    )}
-                  </div>
-                  <div className="p-3">
-                    <p className="font-bold text-sm text-gray-900 truncate">{brandText(p.name)}</p>
-                    <p className="text-lg font-extrabold text-indigo-600 mt-1">{money(getFinalPrice(p))}</p>
-                  </div>
-                </div>
-              </Link>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {relatedProducts.map((p, i) => (
+              <ProductCard key={p.id} product={p} index={i} adjustments={priceAdjustments} onAddToCart={addRelatedToCart} />
             ))}
           </div>
         </section>
