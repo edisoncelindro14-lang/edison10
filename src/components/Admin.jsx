@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Shield, Users, ShoppingBag, Wallet, Smartphone, Settings, Check, X,
@@ -15,6 +15,7 @@ import AdminProfilesTab from "./AdminProfilesTab";
 
 export default function Admin({ panelRole } = {}) {
   const [searchParams] = useSearchParams();
+  const nav = useNavigate();
   const initialTab = searchParams.get("tab") || (panelRole === "reseller" ? "members" : "orders");
   const [tab, setTab] = useState(initialTab);
   const [search, setSearch] = useState("");
@@ -316,7 +317,7 @@ export default function Admin({ panelRole } = {}) {
         await createRecord("system_settings", { setting_key: key, setting_value: String(amount), description: `Extra amount added to every ${category} product price` });
       }
       toast.success(amount > 0 ? `₱${amount} added to all ${category} prices` : `${category} price adjustment cleared`);
-      window.location.reload();
+      nav("/");
     } catch (err) {
       toast.error("Failed to save price adjustment: " + (err?.message || "Unknown error"));
     }
