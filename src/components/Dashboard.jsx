@@ -115,7 +115,7 @@ export default function Dashboard() {
       {/* Manage Shop quick access */}
       {accessiblePanels.length > 0 && (
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
-          <Link to={myRole === "reseller" ? "/ResellerPanel?tab=products" : myRole === "admin" ? "/AdminPanel?tab=products" : "/SuperAdminPanel?tab=products"}>
+          <Link to="/Products">
             <div className="bg-gradient-to-r from-orange-500 to-amber-500 rounded-2xl p-5 text-white shadow-xl hover:shadow-2xl transition-all flex items-center gap-4">
               <div className="p-3 bg-white/20 rounded-xl">
                 <Pencil className="w-6 h-6 text-white" />

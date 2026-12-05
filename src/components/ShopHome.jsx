@@ -93,7 +93,6 @@ export default function ShopHome({ readOnly = false, headerSearch = "" }) {
   }
 
   function handleEditSaved(updatedProduct) {
-    const scrollY = window.scrollY;
     if (updatedProduct?.id) {
       const exists = products.some(p => String(p.id) === String(updatedProduct.id));
       if (exists) updateLocalRecord(updatedProduct.id, updatedProduct);
@@ -101,7 +100,7 @@ export default function ShopHome({ readOnly = false, headerSearch = "" }) {
       setSortVersion(v => v + 1);
     } else { refetchProducts(); }
     setEditProduct(null);
-    requestAnimationFrame(() => window.scrollTo(0, scrollY));
+    nav("/");
   }
 
   async function handleCheckout(paymentMethod) {
