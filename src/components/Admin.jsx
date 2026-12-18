@@ -302,21 +302,21 @@ export default function Admin({ panelRole } = {}) {
     }
   }
 
-  // Saves the extra amount added to every product price in one category
-  // (system_settings `price_adjust_<category>`, read by the shop and checkout).
+  // Saves the percentage added to (or taken off) every product price in one
+  // category (system_settings `price_adjust_<category>`, read by the shop and checkout).
   async function savePriceAdjustment(category) {
     const raw = priceAdjust[category] ?? (savedAdjustments[category] ?? "");
-    const amount = Number(raw === "" ? 0 : raw);
-    if (!Number.isFinite(amount) || amount < 0) { toast.error("Enter a valid amount (₱0 or more)"); return; }
+    const percent = Math.trunc(Number(raw === "" ? 0 : raw));
+    if (!Number.isFinite(percent) || percent < -100 || percent > 100) { toast.error("Enter a whole percent from -100 to 100"); return; }
     const key = priceAdjustmentKey(category);
     const existing = allSettings.find(s => s.setting_key === key);
     try {
       if (existing) {
-        await updateRecord("system_settings", existing.id, { setting_value: String(amount) });
+        await updateRecord("system_settings", existing.id, { setting_value: String(percent) });
       } else {
-        await createRecord("system_settings", { setting_key: key, setting_value: String(amount), description: `Extra amount added to every ${category} product price` });
+        await createRecord("system_settings", { setting_key: key, setting_value: String(percent), description: `Percent adjustment applied to every ${category} product price` });
       }
-      toast.success(amount > 0 ? `₱${amount} added to all ${category} prices` : `${category} price adjustment cleared`);
+      toast.success(percent !== 0 ? `${percent > 0 ? "+" : ""}${percent}% applied to all ${category} prices` : `${category} price adjustment cleared`);
       nav("/");
     } catch (err) {
       toast.error("Failed to save price adjustment: " + (err?.message || "Unknown error"));
@@ -750,7 +750,7 @@ export default function Admin({ panelRole } = {}) {
         <div className="bg-white rounded-3xl shadow-lg border border-gray-100 p-6">
           <h2 className="text-lg font-bold text-gray-900 mb-1 flex items-center gap-2"><Tag className="w-5 h-5 text-orange-500" /> Category Price Adjustment</h2>
           <p className="text-sm text-gray-500 mb-6">
-            Add a fixed amount on top of the price of every product in a category. For example, enter 10 to add ₱10 to all E-Load product cards and orders.
+            Adjust the price of every product in a category by a percentage. For example, +10% turns a ₱1,000 price into ₱1,100 and -10% turns it into ₱900.
           </p>
           <div className="space-y-4">
             {PRICE_ADJUSTMENT_CATEGORIES.map(cat => {
@@ -760,21 +760,22 @@ export default function Admin({ panelRole } = {}) {
                   <div className="flex-1">
                     <p className="font-medium text-gray-900">{cat.label}</p>
                     <p className="text-sm text-gray-500">
-                      {cat.description} · currently {saved > 0 ? `+${money(saved)}` : "no adjustment"}
+                      {cat.description} · currently {saved ? `${saved > 0 ? "+" : ""}${saved}%` : "no adjustment"}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
                     <div className="relative w-32">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">₱</span>
                       <Input
                         type="number"
-                        min="0"
+                        min="-100"
+                        max="100"
                         step="1"
                         value={priceAdjust[cat.id] ?? (saved || "")}
                         onChange={e => setPriceAdjust(prev => ({ ...prev, [cat.id]: e.target.value }))}
                         placeholder="0"
-                        className="pl-7"
+                        className="pr-7"
                       />
+                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">%</span>
                     </div>
                     <Button onClick={() => savePriceAdjustment(cat.id)} className="bg-gradient-to-r from-amber-500 to-orange-600 text-white">Save</Button>
                   </div>

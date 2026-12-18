@@ -52,7 +52,7 @@ export default async function handler(req, res) {
     const { data: dbProducts } = await supabase.from("products").select("*").in("id", ids);
     const byId = new Map((dbProducts || []).map(p => [String(p.id), p]));
     const { data: member } = await supabase.from("members").select("id,username,full_name,email,phone").eq("id", member_id).maybeSingle();
-    // Admin-set surcharge per category (Admin panel → Price Adjustment).
+    // Admin-set percent adjustment per category (Admin panel → Price Adjustment).
     const { data: adjustRows } = await supabase
       .from("system_settings")
       .select("setting_key,setting_value")

@@ -108,8 +108,9 @@ export function getProductBadge(product) {
   return product.best_seller ? "best_seller" : null;
 }
 
-// Categories whose prices the admin can adjust by a flat amount (Admin panel →
-// Price Adjustment tab). Saved in system_settings as `price_adjust_<category>`.
+// Categories whose prices the admin can adjust by a percentage (Admin panel →
+// Price Adjustment tab). Saved in system_settings as `price_adjust_<category>`,
+// holding a whole percent from -100 to 100 (10 = +10%, -10 = -10%).
 export const PRICE_ADJUSTMENT_CATEGORIES = [
   { id: "load", label: "E-Load", description: "All load products" },
   { id: "esim", label: "eSIM", description: "All eSIM products" },
@@ -118,14 +119,15 @@ export const PRICE_ADJUSTMENT_CATEGORIES = [
 
 export const priceAdjustmentKey = category => `price_adjust_${category}`;
 
-/** Per-category surcharges from system_settings rows, e.g. { load: 10 }. */
+/** Per-category percent adjustments from system_settings rows, e.g. { load: -10 }. */
 export function getCategoryAdjustments(settings = []) {
   const adjustments = {};
   for (const row of settings || []) {
     const key = String(row?.setting_key || "");
     if (!key.startsWith("price_adjust_")) continue;
-    const amount = Number(String(row.setting_value ?? "").replace(/"/g, ""));
-    if (Number.isFinite(amount) && amount > 0) adjustments[key.slice("price_adjust_".length)] = amount;
+    const percent = Number(String(row.setting_value ?? "").replace(/"/g, ""));
+    if (!Number.isFinite(percent) || percent === 0) continue;
+    adjustments[key.slice("price_adjust_".length)] = Math.max(-100, Math.min(100, percent));
   }
   return adjustments;
 }
@@ -134,14 +136,15 @@ export function getCategoryAdjustments(settings = []) {
 // explicit `discount_percent` field set via the admin toggle — the
 // load_amount/original_price fallbacks in getDiscountPercent() are cosmetic
 // badge-only heuristics and must not silently change what's charged.
-// `adjustments` is the per-category surcharge map from getCategoryAdjustments().
+// `adjustments` is the per-category percent map from getCategoryAdjustments().
 export function getFinalPrice(product, adjustments = null) {
   const discount = Number(product.discount_percent) || 0;
   const base = discount > 0 && discount < 100
     ? Math.round(Number(product.price || 0) * (1 - discount / 100))
     : Number(product.price || 0);
-  const surcharge = Number(adjustments?.[productCategory(product)]) || 0;
-  return Math.round(base + (surcharge > 0 ? surcharge : 0));
+  const percent = Number(adjustments?.[productCategory(product)]) || 0;
+  const adjusted = percent ? base * (1 + percent / 100) : base;
+  return Math.round(Math.max(0, adjusted));
 }
 
 export function getDiscountPercent(product) {

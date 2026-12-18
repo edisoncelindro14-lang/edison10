@@ -68,7 +68,7 @@ export default async function handler(req, res) {
     if (!member) return res.status(404).json({ error: 'Member not found' });
 
     // Prices always come from the database (or the built-in catalogue the shop shows when the table is empty),
-    // plus the admin's per-category surcharge (Admin panel → Price Adjustment).
+    // plus the admin's per-category percent adjustment (Admin panel → Price Adjustment).
     const { data: adjustRows } = await supabase
       .from('system_settings')
       .select('setting_key,setting_value')
