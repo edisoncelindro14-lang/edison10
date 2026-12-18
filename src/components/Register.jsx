@@ -100,11 +100,10 @@ export default function Register() {
               {busy ? "Submitting..." : "Submit Registration"} <UserPlus className="ml-2 w-5 h-5" />
             </Button>
             <p className="text-center text-gray-600">Already have an account? <Link to="/MemberLogin" className="text-amber-600 font-semibold hover:underline">Login here</Link></p>
-            <a href="https://forms.gle/bMLvWgG2KGfYXzBz8" target="_blank" rel="noopener noreferrer">
-              <Button type="button" className="w-full bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-bold h-12 rounded-xl">
-                Membership Terms & Conditions
-              </Button>
-            </a>
+            {/* No link yet — ready for the Membership Terms & Conditions link to be connected here. */}
+            <Button type="button" className="w-full bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-bold h-12 rounded-xl">
+              Membership Terms & Conditions
+            </Button>
           </form>
         </div>
       </motion.div>
