@@ -21,6 +21,11 @@ GitHub/Vercel/Supabase rebuild of the Mamlakah Network System.
 7. Run `npm run dev`.
 8. Push to GitHub and connect the repository to Vercel.
 
+## Deployments
+
+- Production: https://kabaroload.vercel.app (Vercel project `kabaroload`)
+- Branch previews: `https://kabaroload-git-<branch-name>-eiscelin.vercel.app`
+
 ## Security
 
 Never commit `.env` files or the Supabase service-role key.
