@@ -31,7 +31,7 @@ export default function ProductDetail({ productId }) {
   const { data: members = [] } = useTable("members");
   const { data: transactions = [], addLocalRecord: addLocalTx, refetch: refetchTx } = useTable("transactions");
   const { data: shopSettings = [] } = useTable("system_settings");
-  // Admin-set surcharge per category (load / esim / sim), added to the displayed price.
+  // Admin-set percent adjustment per category (load / esim / sim), applied to the displayed price.
   const priceAdjustments = getCategoryAdjustments(shopSettings);
   const { product: fetchedProduct, isLoading: productsLoading, updateLocalRecord } = useProduct(id);
   const { data: sameCategory = [] } = useProductPage({ category: fetchedProduct?.category || "all", pageSize: 6, activeOnly: true });

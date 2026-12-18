@@ -39,7 +39,7 @@ export default function ShopHome({ readOnly = false, headerSearch = "" }) {
   const { data: members = [] } = useTable("members", { enabled: !readOnly });
   const { data: transactions = [], addLocalRecord: addLocalTx, refetch: refetchTx } = useTable("transactions", { enabled: !readOnly });
   const { data: shopSettings = [] } = useTable("system_settings");
-  // Admin-set surcharge per category (load / esim / sim), added to every card's price.
+  // Admin-set percent adjustment per category (load / esim / sim), applied to every card's price.
   const priceAdjustments = getCategoryAdjustments(shopSettings);
   const { currentMember } = useCurrentMember(members);
   const memberRole0 = currentMember?.role;
